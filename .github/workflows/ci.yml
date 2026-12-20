@@ -64,8 +64,9 @@ jobs:
       run: |
         cd boringssl
         export PATH="~/.cargo/bin:$PATH"
-        sed -i "s|--target=\${RUST_BINDINGS}|--sysroot=$ANDROID_SDK_ROOT/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/sysroot -D__ANDROID_API__=26 --target=\${RUST_BINDINGS}|" rust/bssl-sys/CMakeLists.txt
+        sed -i "s|--target=\${RUST_BINDINGS}|--sysroot=$ANDROID_SDK_ROOT/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/sysroot --target=\${RUST_BINDINGS}26|" rust/bssl-sys/CMakeLists.txt
         grep -q -- "toolchains/llvm/prebuilt/linux-x86_64/sysroot" rust/bssl-sys/CMakeLists.txt || { echo "bindgen sysroot patch failed"; exit 1; }
+        grep -q -- "--target=\${RUST_BINDINGS}26" rust/bssl-sys/CMakeLists.txt || { echo "bindgen versioned triple patch failed"; exit 1; }
         $ANDROID_SDK_ROOT/cmake/4.1.2/bin/cmake -GNinja -B build \
           -DRUST_BINDINGS=aarch64-linux-android \
           -DCMAKE_SYSROOT=$ANDROID_SDK_ROOT/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/sysroot/ \
